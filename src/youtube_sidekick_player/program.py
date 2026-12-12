@@ -65,6 +65,7 @@ CONFIG_PATH = os.path.join( os.path.expanduser("~"),
                             "config.json" )
 
 DEFAULT_CONTENT={
+    "window_queue_title": "Video Queue",
     "menubar_pause_video": "Pause video",
     "menubar_play_video": "Play video",
     "menubar_previous_video": "Previous video",
@@ -76,6 +77,43 @@ DEFAULT_CONTENT={
     "menubar_about": "🌟 About",
     "menubar_coffee": "☕ Coffee",
     "menubar_exit": "❌ Exit",
+    "column_thumbnail": "Thumbnail",
+    "column_title": "Title",
+    "column_url": "URL",
+    "button_add_url": "Add URL",
+    "button_remove_selected": "Remove selected",
+    "button_move_up": "↑ Move up",
+    "button_move_down": "↓ Move down",
+    "button_play_selected": "▶ Play selected",
+    "button_pause_current": "⏸ Pause current",
+    "button_resume_current": "▶ Resume current",
+    "button_copy_url": "Copy URL",
+    "button_open_browser": "Open in browser",
+    "button_paste_clipboard": "Paste URL from clipboard",
+    "button_add": "Add",
+    "button_cancel": "Cancel",
+    "button_ok": "OK",
+    "button_yes": "Yes",
+    "button_no": "No",
+    "dialog_add_video_title": "Add video",
+    "dialog_add_video_label": "Public YouTube video URL:",
+    "dialog_add_video_placeholder": "https://www.youtube.com/watch?v=…",
+    "title_loading": "Loading title…",
+    "title_unavailable": "Title unavailable",
+    "msg_invalid_url_title": "Invalid URL",
+    "msg_invalid_url": "Enter a valid YouTube video URL.",
+    "msg_remove_video_title": "Confirm removal",
+    "msg_remove_video": "Are you sure you want to remove this video from the queue?\n\n“{title}”",
+    "msg_save_queue_error": "Could not save the queue",
+    "msg_buffer_stalled_title": "Buffer stalled",
+    "msg_buffer_stalled": "The segment did not load while paused. Restarting the stream once.",
+    "msg_waiting_buffer_title": "Waiting for buffer",
+    "msg_waiting_buffer": "Playback paused while the next segment loads.",
+    "msg_video_recovery_title": "Recovering video",
+    "msg_video_recovery": "The buffer is empty and playback stopped. Trying to restart the player once.",
+    "msg_tray_unavailable_title": "System tray unavailable",
+    "msg_tray_unavailable": "This environment does not provide a system tray icon.",
+    "tray_tooltip": "YouTube Sidekick Player",
     "window_width": 960,
     "window_height": 600,
     "msg_video_added": "Video added"
@@ -143,15 +181,21 @@ def show_notification_message(title, message):
         icon.showMessage(caption, str(message), QSystemTrayIcon.MessageIcon.Information, 3000)
 
 
+def show_config_message(parent, icon, title, message):
+    dialog = QMessageBox(icon, title, message, QMessageBox.StandardButton.Ok, parent)
+    dialog.button(QMessageBox.StandardButton.Ok).setText(CONFIG["button_ok"])
+    return dialog.exec()
+
+
 def prompt_for_video_url(parent):
     dialog = QDialog(parent)
-    dialog.setWindowTitle("Adicionar vídeo")
+    dialog.setWindowTitle(CONFIG["dialog_add_video_title"])
     dialog.setMinimumWidth(520)
     layout = QVBoxLayout(dialog)
-    layout.addWidget(QLabel("URL do vídeo público do YouTube:"))
+    layout.addWidget(QLabel(CONFIG["dialog_add_video_label"]))
 
     url_input = QLineEdit()
-    url_input.setPlaceholderText("https://www.youtube.com/watch?v=…")
+    url_input.setPlaceholderText(CONFIG["dialog_add_video_placeholder"])
     input_row = QHBoxLayout()
     input_row.setContentsMargins(0, 0, 0, 0)
     input_row.addWidget(url_input)
@@ -162,15 +206,15 @@ def prompt_for_video_url(parent):
     paste.setAutoRaise(True)
     paste.setIconSize(QSize(18, 18))
     paste.setFixedSize(30, 30)
-    paste.setToolTip("Colar URL do clipboard")
-    paste.setAccessibleName("Colar URL do clipboard")
+    paste.setToolTip(CONFIG["button_paste_clipboard"])
+    paste.setAccessibleName(CONFIG["button_paste_clipboard"])
     paste.clicked.connect(lambda: url_input.setText(QApplication.clipboard().text()))
     input_row.addWidget(paste)
     layout.addLayout(input_row)
 
     buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel)
-    buttons.button(QDialogButtonBox.StandardButton.Ok).setText("Adicionar")
-    buttons.button(QDialogButtonBox.StandardButton.Cancel).setText("Cancelar")
+    buttons.button(QDialogButtonBox.StandardButton.Ok).setText(CONFIG["button_add"])
+    buttons.button(QDialogButtonBox.StandardButton.Cancel).setText(CONFIG["button_cancel"])
     buttons.accepted.connect(dialog.accept)
     buttons.rejected.connect(dialog.reject)
     url_input.returnPressed.connect(dialog.accept)
@@ -196,14 +240,16 @@ class QueueWindow(QMainWindow):
     def __init__(self, player):
         super().__init__()
         self.player = player
-        self.setWindowTitle("Fila de vídeos")
+        self.setWindowTitle(CONFIG["window_queue_title"])
         self.resize(900, 430)
         self.network = QNetworkAccessManager(self)
         self.metadata = {}
         root = QWidget()
         layout = QVBoxLayout(root)
         self.items = QTableWidget(0, 3)
-        self.items.setHorizontalHeaderLabels(["Miniatura", "Título", "URL"])
+        self.items.setHorizontalHeaderLabels([
+            CONFIG["column_thumbnail"], CONFIG["column_title"], CONFIG["column_url"]
+        ])
         self.items.verticalHeader().setVisible(False)
         self.items.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Interactive)
         self.items.setColumnWidth(0, 150)
@@ -224,18 +270,18 @@ class QueueWindow(QMainWindow):
         )
         layout.addWidget(self.items)
         queue_buttons = QHBoxLayout()
-        add = QPushButton("Adicionar URL")
-        remove = QPushButton("Remover selecionado")
-        up = QPushButton("↑ Subir na fila")
-        down = QPushButton("↓ Descer na fila")
+        add = QPushButton(CONFIG["button_add_url"])
+        remove = QPushButton(CONFIG["button_remove_selected"])
+        up = QPushButton(CONFIG["button_move_up"])
+        down = QPushButton(CONFIG["button_move_down"])
         for button in (add, remove, up, down):
             queue_buttons.addWidget(button)
         layout.addLayout(queue_buttons)
 
         playback_buttons = QHBoxLayout()
-        play = QPushButton("▶ Reproduzir selecionado")
-        pause = QPushButton("⏸ Pausar atual")
-        resume = QPushButton("▶ Continuar atual")
+        play = QPushButton(CONFIG["button_play_selected"])
+        pause = QPushButton(CONFIG["button_pause_current"])
+        resume = QPushButton(CONFIG["button_resume_current"])
         playback_buttons.addWidget(play)
         playback_buttons.addStretch(1)
         playback_buttons.addWidget(pause)
@@ -262,8 +308,8 @@ class QueueWindow(QMainWindow):
             return
         url = url_item.text()
         menu = QMenu(self)
-        copy_action = menu.addAction("Copiar URL")
-        browser_action = menu.addAction("Abrir no navegador")
+        copy_action = menu.addAction(CONFIG["button_copy_url"])
+        browser_action = menu.addAction(CONFIG["button_open_browser"])
         chosen = menu.exec(self.items.viewport().mapToGlobal(position))
         if chosen == copy_action:
             QApplication.clipboard().setText(url)
@@ -277,7 +323,7 @@ class QueueWindow(QMainWindow):
             details = self.metadata.get(url, {})
             thumb = QTableWidgetItem()
             thumb.setSizeHint(QSize(140, 88))
-            title = QTableWidgetItem(details.get("title", "Carregando título…"))
+            title = QTableWidgetItem(details.get("title", CONFIG["title_loading"]))
             title.setData(Qt.ItemDataRole.UserRole, row == self.player.index)
             if row == self.player.index:
                 font = QFont(title.font())
@@ -333,9 +379,9 @@ class QueueWindow(QMainWindow):
             data = bytes(reply.readAll())
             if kind == "title":
                 try:
-                    details["title"] = json.loads(data.decode("utf-8")).get("title", "Título indisponível")
+                    details["title"] = json.loads(data.decode("utf-8")).get("title", CONFIG["title_unavailable"])
                 except (ValueError, UnicodeDecodeError):
-                    details["title"] = "Título indisponível"
+                    details["title"] = CONFIG["title_unavailable"]
             elif kind == "thumbnail":
                 pixmap = QPixmap()
                 if pixmap.loadFromData(data):
@@ -343,7 +389,7 @@ class QueueWindow(QMainWindow):
                         128, 72, Qt.AspectRatioMode.KeepAspectRatio, Qt.TransformationMode.SmoothTransformation
                     )
         else:
-            details.setdefault("title", "Título indisponível")
+            details.setdefault("title", CONFIG["title_unavailable"])
         row = next(
             (r for r in range(self.items.rowCount())
              if self.items.item(r, 2) and self.items.item(r, 2).text() == video_url),
@@ -351,11 +397,11 @@ class QueueWindow(QMainWindow):
         )
         if row >= 0:
             if kind == "title":
-                self.items.item(row, 1).setText(details.get("title", "Título indisponível"))
+                self.items.item(row, 1).setText(details.get("title", CONFIG["title_unavailable"]))
             elif details.get("thumbnail"):
                 self.items.item(row, 0).setIcon(QIcon(details["thumbnail"]))
         if kind == "title":
-            self.player.notify_video_added(video_url, details.get("title", "Título indisponível"))
+            self.player.notify_video_added(video_url, details.get("title", CONFIG["title_unavailable"]))
         reply.deleteLater()
 
     def add_url(self):
@@ -374,15 +420,20 @@ class QueueWindow(QMainWindow):
         title = self.metadata.get(url, {}).get("title")
         if not title and title_item:
             title = title_item.text()
-        title = title or "Título indisponível"
-        answer = QMessageBox.question(
-            self,
-            "Confirmar remoção",
-            f'Tem certeza de que deseja remover este vídeo da fila?\n\n“{title}”',
+        title = title or CONFIG["title_unavailable"]
+        dialog = QMessageBox(
+            QMessageBox.Icon.Question,
+            CONFIG["msg_remove_video_title"],
+            CONFIG["msg_remove_video"].format(title=title),
             QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
-            QMessageBox.StandardButton.No,
+            self,
         )
-        if answer != QMessageBox.StandardButton.Yes:
+        yes_button = dialog.button(QMessageBox.StandardButton.Yes)
+        no_button = dialog.button(QMessageBox.StandardButton.No)
+        yes_button.setText(CONFIG["button_yes"])
+        no_button.setText(CONFIG["button_no"])
+        dialog.setDefaultButton(no_button)
+        if dialog.exec() != QMessageBox.StandardButton.Yes:
             return
         del self.player.queue[row]
         if not self.player.queue:
@@ -607,7 +658,7 @@ class TrayPlayer(QMainWindow):
             with open(QUEUE_PATH, "w", encoding="utf-8") as file:
                 json.dump(self.queue, file, ensure_ascii=False, indent=2)
         except OSError as exc:
-            self.tray.showMessage("Não foi possível salvar a fila", str(exc))
+            self.tray.showMessage(CONFIG["msg_save_queue_error"], str(exc))
 
     def prompt_add_video(self):
         url = prompt_for_video_url(self)
@@ -617,7 +668,12 @@ class TrayPlayer(QMainWindow):
     def add_video_url(self, url, dialog_parent=None):
         url = url.strip()
         if not video_id_from_url(url):
-            QMessageBox.warning(dialog_parent or self, "URL inválida", "Use uma URL de vídeo do YouTube válida.")
+            show_config_message(
+                dialog_parent or self,
+                QMessageBox.Icon.Warning,
+                CONFIG["msg_invalid_url_title"],
+                CONFIG["msg_invalid_url"],
+            )
             return
         cached_title = self.queue_window.metadata.get(url, {}).get("title")
         if cached_title:
@@ -635,7 +691,9 @@ class TrayPlayer(QMainWindow):
     def notify_video_added(self, url, title):
         pending = self.pending_add_notifications.pop(url, 0)
         for _ in range(pending):
-            show_notification_message("Vídeo adicionado", title or "Título indisponível")
+            show_notification_message(
+                CONFIG["msg_video_added"], title or CONFIG["title_unavailable"]
+            )
 
     def load_current(self, autoplay=True):
         if not 0 <= self.index < len(self.queue):
@@ -838,8 +896,8 @@ video.html5-main-video { object-fit:contain !important; background:#000 !importa
                         and not self.recovery_in_progress):
                     self.auto_recovery_used = True
                     self.tray.showMessage(
-                        "Buffer sem avanço",
-                        "O trecho não chegou mesmo com a pausa. Reiniciando o fluxo uma vez.",
+                        CONFIG["msg_buffer_stalled_title"],
+                        CONFIG["msg_buffer_stalled"],
                         QSystemTrayIcon.MessageIcon.Information,
                         4000,
                     )
@@ -860,8 +918,8 @@ video.html5-main-video { object-fit:contain !important; background:#000 !importa
             self.run_js("(()=>{const v=document.querySelector('video');if(v)v.pause()})()")
             self.playing = False
             self.tray.showMessage(
-                "Aguardando buffer",
-                "A reprodução pausou enquanto o próximo trecho é carregado.",
+                CONFIG["msg_waiting_buffer_title"],
+                CONFIG["msg_waiting_buffer"],
                 QSystemTrayIcon.MessageIcon.Information,
                 4000,
             )
@@ -874,8 +932,8 @@ video.html5-main-video { object-fit:contain !important; background:#000 !importa
                 and not self.recovery_in_progress):
             self.auto_recovery_used = True
             self.tray.showMessage(
-                "Recuperando vídeo",
-                "O buffer está esgotado e o fluxo parou. Tentando reiniciar o player uma vez.",
+                CONFIG["msg_video_recovery_title"],
+                CONFIG["msg_video_recovery"],
                 QSystemTrayIcon.MessageIcon.Information,
                 4000,
             )
@@ -885,7 +943,7 @@ video.html5-main-video { object-fit:contain !important; background:#000 !importa
 
     def update_tray_menu(self):
         self.play_action.setText(CONFIG["menubar_pause_video"] if self.playing else CONFIG["menubar_play_video"])
-        self.tray.setToolTip("YouTube Player")
+        self.tray.setToolTip(CONFIG["tray_tooltip"])
 
     def show_queue(self):
         self.queue_window.refresh()
@@ -911,7 +969,12 @@ def main():
     app = QApplication(sys.argv)
     app.setQuitOnLastWindowClosed(False)
     if not QSystemTrayIcon.isSystemTrayAvailable():
-        QMessageBox.critical(None, "Bandeja indisponível", "Este ambiente não oferece ícone de bandeja do sistema.")
+        show_config_message(
+            None,
+            QMessageBox.Icon.Critical,
+            CONFIG["msg_tray_unavailable_title"],
+            CONFIG["msg_tray_unavailable"],
+        )
         return 1
     player = TrayPlayer()
     player.show()
