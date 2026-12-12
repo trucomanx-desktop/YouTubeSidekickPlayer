@@ -18,15 +18,15 @@ cd src
 
 
 ## ubuntu ##
-python3 -m PyInstaller --onefile --windowed --name youtube-sidekick-player --add-data "youtube_sidekick_player/icons:icons" --collect-all PyQt5  program_launcher.py
+python3 -m PyInstaller --onefile --windowed --name youtube-sidekick-player --add-data "youtube_sidekick_player/icons:icons" --collect-all PyQt6  program_launcher.py
 
 ## windows ##
-python -m PyInstaller --onefile --windowed --name youtube-sidekick-player --add-data "youtube_sidekick_player/icons;icons" --collect-all PyQt5  program_launcher.py
+python -m PyInstaller --onefile --windowed --name youtube-sidekick-player --add-data "youtube_sidekick_player/icons;icons" --collect-all PyQt6  program_launcher.py
 
 '''
 
 import os
-from PyQt5.QtCore import QLibraryInfo
+from PyQt6.QtCore import QLibraryInfo
 
 os.environ["QT_QPA_PLATFORM_PLUGIN_PATH"] = QLibraryInfo.location(
     QLibraryInfo.PluginsPath

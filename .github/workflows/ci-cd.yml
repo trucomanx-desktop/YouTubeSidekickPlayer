@@ -70,7 +70,7 @@ jobs:
           python -m PyInstaller --onefile --windowed \
             --name youtube-sidekick-player \
             --add-data "youtube_sidekick_player/icons:icons" \
-            --collect-all PyQt5 \
+            --collect-all PyQt6 \
             program_launcher.py
 
       - name: Build (Windows)
@@ -81,7 +81,7 @@ jobs:
           python -m PyInstaller --onefile --windowed `
             --name youtube-sidekick-player `
             --add-data "youtube_sidekick_player/icons;icons" `
-            --collect-all PyQt5 `
+            --collect-all PyQt6 `
             program_launcher.py
 
       - name: Upload build artifact
