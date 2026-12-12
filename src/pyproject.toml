@@ -1,0 +1,38 @@
+[build-system]
+requires = ["setuptools>=61", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "youtube_sidekick_player"
+version = "0.1.0"
+description = "A discreet YouTube player with a simple video queue, made to keep you watching while you work."
+readme = "README.md"
+authors = [{name = "Fernando Pujaico Rivera", email = "fernando.pujaico.rivera@gmail.com"}]
+maintainers = [{name = "Fernando Pujaico Rivera", email = "fernando.pujaico.rivera@gmail.com"}]
+requires-python = ">=3.8"
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Operating System :: OS Independent",
+]
+license = "GPL-3.0-only WITH Classpath-Exception-2.0 OR BSD-3-Clause"
+license-files = ["LICENSE"]
+keywords = ["player", "video", "youtube"]
+dependencies = [
+    "PyQt6>=6.10,<7",
+    "PyQt6-WebEngine>=6.10,<7"
+]
+
+[project.urls]
+"Bug Reports" = "https://github.com/trucomanx-desktop/YouTubeSidekickPlayer/issues"
+"Funding" = "https://trucomanx.github.io/en/funding.html"
+"Documentation" = "https://github.com/trucomanx-desktop/YouTubeSidekickPlayer/tree/main/doc"
+"Source" = "https://github.com/trucomanx-desktop/YouTubeSidekickPlayer"
+
+[project.scripts]
+"youtube-sidekick-player" = "youtube_sidekick_player.program:main"
+
+[tool.setuptools]
+packages = ["youtube_sidekick_player", "youtube_sidekick_player.modules"]
+
+[tool.setuptools.package-data]
+"youtube_sidekick_player" = ["icons/*.png", "icons/*.svg"]

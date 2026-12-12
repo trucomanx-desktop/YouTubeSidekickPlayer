@@ -46,8 +46,8 @@ license = "GPL-3.0-only WITH Classpath-Exception-2.0 OR BSD-3-Clause"
 license-files = ["LICENSE"]
 keywords = [{", ".join('"' + keyword + '"' for keyword in __keywords__)}]
 dependencies = [
-    "PyQt5",
-    "deep-consultation"
+    "PyQt6>=6.10,<7",
+    "PyQt6-WebEngine>=6.10,<7"
 ]
 
 [project.urls]

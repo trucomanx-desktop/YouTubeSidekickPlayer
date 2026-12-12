@@ -1,2 +1,2 @@
-PyQt5
-deep-consultation
+PyQt6>=6.10,<7
+PyQt6-WebEngine>=6.10,<7

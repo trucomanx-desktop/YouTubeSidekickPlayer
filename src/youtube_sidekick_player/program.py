@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
 """A minimal YouTube queue player with Ubuntu system tray controls."""
 
-import json
 import os
-import platform
 import re
-import subprocess
 import sys
 import time
+import json
+import signal
+import platform
+import subprocess
 from urllib.parse import parse_qs, urlparse
 import youtube_sidekick_player as about
 
@@ -970,9 +971,79 @@ video.html5-main-video { object-fit:contain !important; background:#000 !importa
 
 
 def main():
-    QApplication.setApplicationName(about.__program_name__)
+    
+    signal.signal(signal.SIGINT, signal.SIG_DFL)
+    
+
+    icon_path=resource_path("icons", "logo.png")
+    keywords=";".join(about.__keywords__)
+    
+    extras=""
+    
+    directory_name     = about.__desktop_directory_name__
+    directory_longname = about.__desktop_directory_longname__
+    directory_comment  = about.__desktop_directory_comment__
+    categories         = about.__desktop_categories__
+    
+    create_desktop_directory(   directory_name = directory_name,
+                                long_name = directory_longname,
+                                comment = directory_comment   )
+    
+    create_desktop_menu(    directory_name = directory_name,
+                            basename = directory_name  )
+    
+    create_desktop_file(os.path.join("~",".local","share","applications"), 
+                        program_name=about.__program_name__,
+                        extras=extras,
+                        icon_path=icon_path,
+                        keywords=keywords,
+                        categories=categories )
+    
+    for n in range(len(sys.argv)):
+        if sys.argv[n] == "--autostart":
+            create_desktop_directory(   directory_name = directory_name,
+                                        long_name = directory_longname,
+                                        comment = directory_comment,
+                                        overwrite = True)
+            
+            create_desktop_menu(directory_name = directory_name,
+                                basename = directory_name,
+                                overwrite = True )
+            
+            create_desktop_file(os.path.join("~",".config","autostart"), 
+                                overwrite=True, 
+                                program_name=about.__program_name__,
+                                extras=extras,
+                                icon_path=icon_path,
+                                keywords=keywords,
+                                categories=categories )
+                        
+            return
+        if sys.argv[n] == "--applications":
+            create_desktop_directory(   directory_name = directory_name,
+                                        long_name = directory_longname,
+                                        comment = directory_comment,
+                                        overwrite = True)
+            
+            create_desktop_menu(directory_name = directory_name,
+                                basename = directory_name,
+                                overwrite = True )
+            
+            create_desktop_file(os.path.join("~",".local","share","applications"), 
+                                overwrite=True, 
+                                program_name=about.__program_name__,
+                                extras=extras,
+                                icon_path=icon_path,
+                                keywords=keywords,
+                                categories=categories )
+            
+            return
+
+    
     app = QApplication(sys.argv)
+    app.setApplicationName(about.__program_name__)
     app.setQuitOnLastWindowClosed(False)
+    
     if not QSystemTrayIcon.isSystemTrayAvailable():
         show_config_message(
             None,
@@ -981,8 +1052,10 @@ def main():
             CONFIG["msg_tray_unavailable"],
         )
         return 1
+    
     player = TrayPlayer()
     player.show()
+    
     return app.exec()
 
 
