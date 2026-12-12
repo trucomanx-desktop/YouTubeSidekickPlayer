@@ -83,11 +83,11 @@ DEFAULT_CONTENT={
     "column_url": "URL",
     "button_add_url": "Add URL",
     "button_remove_selected": "Remove selected",
-    "button_move_up": "↑ Move up",
-    "button_move_down": "↓ Move down",
-    "button_play_selected": "▶ Play selected",
-    "button_pause_current": "⏸ Pause current",
-    "button_resume_current": "▶ Resume current",
+    "button_move_up": "Move up",
+    "button_move_down": "Move down",
+    "button_play_selected": "Play selected",
+    "button_pause_current": "Pause current",
+    "button_resume_current": "Resume current",
     "button_copy_url": "Copy URL",
     "button_open_browser": "Open in browser",
     "button_paste_clipboard": "Paste URL from clipboard",
@@ -271,23 +271,49 @@ class QueueWindow(QMainWindow):
         )
         layout.addWidget(self.items)
         queue_buttons = QHBoxLayout()
+        
+        # Add
         add = QPushButton(CONFIG["button_add_url"])
+        add.setIcon(QIcon(resource_path("icons", "button_add_green.svg")))
+        
+        # Remove
         remove = QPushButton(CONFIG["button_remove_selected"])
+        remove.setIcon(QIcon(resource_path("icons", "button_remove_red.svg")))
+        
+        # UP
         up = QPushButton(CONFIG["button_move_up"])
+        up.setIcon(QIcon(resource_path("icons", "go-up.svg")))
+        
+        # DOWN
         down = QPushButton(CONFIG["button_move_down"])
+        down.setIcon(QIcon(resource_path("icons", "go-down.svg")))
+        
         for button in (add, remove, up, down):
             queue_buttons.addWidget(button)
+        
         layout.addLayout(queue_buttons)
 
         playback_buttons = QHBoxLayout()
+        
+        # Play
         play = QPushButton(CONFIG["button_play_selected"])
+        play.setIcon(QIcon(resource_path("icons", "media-playback-start.svg")))
+        
+        # Pause
         pause = QPushButton(CONFIG["button_pause_current"])
+        pause.setIcon(QIcon(resource_path("icons", "media-playback-pause.svg")))
+        
+        # Pause
         resume = QPushButton(CONFIG["button_resume_current"])
+        resume.setIcon(QIcon(resource_path("icons", "media-playback-start.svg")))
+        
         playback_buttons.addWidget(play)
         playback_buttons.addStretch(1)
         playback_buttons.addWidget(pause)
         playback_buttons.addWidget(resume)
+        
         layout.addLayout(playback_buttons)
+        
         self.setCentralWidget(root)
         add.clicked.connect(self.add_url)
         remove.clicked.connect(self.remove_url)
