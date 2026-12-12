@@ -942,7 +942,12 @@ video.html5-main-video { object-fit:contain !important; background:#000 !importa
         self.update_tray_menu()
 
     def update_tray_menu(self):
-        self.play_action.setText(CONFIG["menubar_pause_video"] if self.playing else CONFIG["menubar_play_video"])
+        if self.playing:
+            self.play_action.setText(CONFIG["menubar_pause_video"])
+            self.play_action.setIcon(QIcon(resource_path("icons", "media-playback-pause.svg")))
+        else:
+            self.play_action.setText(CONFIG["menubar_play_video"])
+            self.play_action.setIcon(QIcon(resource_path("icons", "media-playback-start.svg")))
         self.tray.setToolTip(CONFIG["tray_tooltip"])
 
     def show_queue(self):
