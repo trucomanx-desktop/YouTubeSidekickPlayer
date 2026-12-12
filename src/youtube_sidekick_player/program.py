@@ -64,13 +64,17 @@ CONFIG_PATH = os.path.join( os.path.expanduser("~"),
                             about.__package__, 
                             "config.json" )
 
-DEFAULT_CONTENT={   
-    "menubar_configure": "Configure",
-    "menubar_configure_tooltip": "Open the configure Json file of program GUI",
-    "menubar_about": "About",
-    "menubar_about_tooltip": "About the program",
-    "menubar_coffee": "Coffee",
-    "menubar_coffee_tooltip": "Buy me a coffee (TrucomanX)",
+DEFAULT_CONTENT={
+    "menubar_play_video": "Play video",
+    "menubar_previous_video": "Previous video",
+    "menubar_next_video": "Next video",
+    "menubar_edit_queue": "Edit queue",
+    "menubar_add_video": "Add video",
+    "menubar_show_player": "Show player",
+    "menubar_configure": "🛠️ Configure",
+    "menubar_about": "🌟 About",
+    "menubar_coffee": "☕ Coffee",
+    "menubar_exit": "❌ Exit",
     "window_width": 960,
     "window_height": 600
 }
@@ -454,29 +458,89 @@ class TrayPlayer(QMainWindow):
 
         self.tray = QSystemTrayIcon(tray_icon(), self)
         QApplication.instance().setProperty("tray_icon", self.tray)
+        
         self.menu = QMenu()
-        self.play_action = QAction("▶ Reproduzir", self)
+        
+        # Play
+        self.play_action = QAction( QIcon(resource_path("icons", "media-playback-start.svg")), 
+                                    CONFIG["menubar_play_video"], 
+                                    self)
         self.play_action.triggered.connect(self.toggle_play)
         self.menu.addAction(self.play_action)
-        previous = QAction("⏮ Anterior", self)
+        
+        # Previous video
+        previous = QAction( QIcon(resource_path("icons", "media-seek-backward.svg")), 
+                            CONFIG["menubar_previous_video"], 
+                            self)
         previous.triggered.connect(lambda: self.step(-1))
         self.menu.addAction(previous)
-        next_action = QAction("⏭ Próximo", self)
+        
+        # Next video
+        next_action = QAction(  QIcon(resource_path("icons", "media-seek-forward.svg")), 
+                                CONFIG["menubar_next_video"], 
+                                self)
         next_action.triggered.connect(lambda: self.step(1))
         self.menu.addAction(next_action)
+        
+        #
         self.menu.addSeparator()
-        manage = QAction("Editar fila…", self)
+        
+        # Edit queue
+        manage = QAction(   QIcon(resource_path("icons", "gtk-edit.svg")), 
+                            CONFIG["menubar_edit_queue"], 
+                            self)
         manage.triggered.connect(self.show_queue)
         self.menu.addAction(manage)
-        add_video = QAction("Adicionar vídeo…", self)
+        
+        # 
+        add_video = QAction(QIcon(resource_path("icons", "button_add_green.svg")), 
+                            CONFIG["menubar_add_video"], 
+                            self)
         add_video.triggered.connect(self.prompt_add_video)
         self.menu.addAction(add_video)
-        show = QAction("Mostrar player", self)
+        
+        # Show player
+        show = QAction( QIcon(resource_path("icons", "video-x-generic.png")), 
+                        CONFIG["menubar_show_player"], 
+                        self)
         show.triggered.connect(self.show_player)
         self.menu.addAction(show)
-        quit_action = QAction("Sair", self)
+
+        #
+        self.menu.addSeparator()
+
+        #
+        self.configure_action = QAction(QIcon(resource_path("icons", "document-page-setup.png")), 
+                                        CONFIG["menubar_configure"], 
+                                        self)
+        self.configure_action.triggered.connect(self.open_configure_editor)
+        self.menu.addAction(self.configure_action)
+        
+        #
+        self.about_action = QAction(QIcon(resource_path("icons", "status_help.png")), 
+                                    CONFIG["menubar_about"], 
+                                    self)
+        self.about_action.triggered.connect(self.open_about)
+        self.menu.addAction(self.about_action)
+        
+        # Coffee
+        self.coffee_action = QAction(   QIcon(resource_path("icons", "emote-love.png")), 
+                                        CONFIG["menubar_coffee"], 
+                                        self)
+        self.coffee_action.triggered.connect(self.on_coffee_action_click)
+        self.menu.addAction(self.coffee_action)
+
+        #
+        self.menu.addSeparator()
+        
+        # Quit
+        quit_action = QAction(  QIcon(resource_path("icons", "application-exit.png")), 
+                                CONFIG["menubar_exit"], 
+                                self)
         quit_action.triggered.connect(QApplication.instance().quit)
         self.menu.addAction(quit_action)
+        
+        
         self.tray.setContextMenu(self.menu)
         self.tray.activated.connect(self.tray_activated)
         self.tray.show()
@@ -490,6 +554,33 @@ class TrayPlayer(QMainWindow):
         timer.start(1000)
         self.timer = timer
         self.update_tray_menu()
+
+    def _open_file_in_text_editor(self, filepath):
+        if os.name == 'nt':  # Windows
+            os.startfile(filepath)
+        elif os.name == 'posix':  # Linux/macOS
+            subprocess.run(['xdg-open', filepath])
+        
+    def open_configure_editor(self):
+        self._open_file_in_text_editor(CONFIG_PATH)
+
+    def open_about(self):
+        data={
+            "version": about.__version__,
+            "package": about.__package__,
+            "program_name": about.__program_name__,
+            "author": about.__author__,
+            "email": about.__email__,
+            "description": about.__description__,
+            "url_source": about.__url_source__,
+            "url_doc": about.__url_doc__,
+            "url_funding": about.__url_funding__,
+            "url_bugs": about.__url_bugs__
+        }
+        show_about_window(data,self.icon_path)
+
+    def on_coffee_action_click(self):
+        QDesktopServices.openUrl(QUrl("https://ko-fi.com/trucomanx"))
 
     def load_queue(self):
         try:
