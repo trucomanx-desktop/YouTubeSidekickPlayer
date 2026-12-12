@@ -493,6 +493,7 @@ class QueueWindow(QMainWindow):
 class TrayPlayer(QMainWindow):
     def __init__(self):
         super().__init__()
+        self.exiting = False
         self.setWindowTitle(about.__program_name__)
         self.resize(CONFIG["window_width"], CONFIG["window_height"])
         
@@ -617,7 +618,7 @@ class TrayPlayer(QMainWindow):
         quit_action = QAction(  QIcon(resource_path("icons", "application-exit.png")), 
                                 CONFIG["menubar_exit"], 
                                 self)
-        quit_action.triggered.connect(QApplication.instance().quit)
+        quit_action.triggered.connect(self.exit_application)
         self.menu.addAction(quit_action)
         
         
@@ -991,9 +992,19 @@ video.html5-main-video { object-fit:contain !important; background:#000 !importa
         if reason == QSystemTrayIcon.ActivationReason.DoubleClick:
             self.show_player()
 
+    def exit_application(self):
+        self.exiting = True
+        self.tray.hide()
+        self.queue_window.close()
+        self.close()
+        QApplication.instance().exit(0)
+
     def closeEvent(self, event):
-        event.ignore()
-        self.hide()
+        if self.exiting:
+            event.accept()
+        else:
+            event.ignore()
+            self.hide()
 
 
 def main():
