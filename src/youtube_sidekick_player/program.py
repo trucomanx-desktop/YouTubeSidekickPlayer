@@ -65,6 +65,7 @@ CONFIG_PATH = os.path.join( os.path.expanduser("~"),
                             "config.json" )
 
 DEFAULT_CONTENT={
+    "menubar_pause_video": "Pause video",
     "menubar_play_video": "Play video",
     "menubar_previous_video": "Previous video",
     "menubar_next_video": "Next video",
@@ -76,7 +77,8 @@ DEFAULT_CONTENT={
     "menubar_coffee": "☕ Coffee",
     "menubar_exit": "❌ Exit",
     "window_width": 960,
-    "window_height": 600
+    "window_height": 600,
+    "msg_video_added": "Video added"
 }
 
 configure.verify_default_config(CONFIG_PATH,default_content=DEFAULT_CONTENT)
@@ -418,7 +420,7 @@ class TrayPlayer(QMainWindow):
         
         ## Icon
         # Get base directory for icons
-        self.icon_path = resource_path("icons", "logo.png")
+        self.icon_path = resource_path("icons", "logo.svg")
         self.setWindowIcon(QIcon(self.icon_path)) 
         
         self.queue = []
@@ -619,7 +621,7 @@ class TrayPlayer(QMainWindow):
             return
         cached_title = self.queue_window.metadata.get(url, {}).get("title")
         if cached_title:
-            show_notification_message("Vídeo adicionado", cached_title)
+            show_notification_message(CONFIG["msg_video_added"], cached_title)
         else:
             self.pending_add_notifications[url] = self.pending_add_notifications.get(url, 0) + 1
         self.queue.append(url)
@@ -882,7 +884,7 @@ video.html5-main-video { object-fit:contain !important; background:#000 !importa
         self.update_tray_menu()
 
     def update_tray_menu(self):
-        self.play_action.setText("⏸ Pausar" if self.playing else "▶ Reproduzir")
+        self.play_action.setText(CONFIG["menubar_pause_video"] if self.playing else CONFIG["menubar_play_video"])
         self.tray.setToolTip("YouTube Player")
 
     def show_queue(self):
