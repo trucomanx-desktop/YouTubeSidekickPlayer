@@ -117,6 +117,8 @@ DEFAULT_CONTENT={
     "tray_tooltip": "YouTube Sidekick Player",
     "window_width": 960,
     "window_height": 600,
+    "window_queue_width": 900,
+    "window_queue_height": 430,
     "msg_video_added": "Video added"
 }
 
@@ -241,8 +243,16 @@ class QueueWindow(QMainWindow):
     def __init__(self, player):
         super().__init__()
         self.player = player
+        
         self.setWindowTitle(CONFIG["window_queue_title"])
-        self.resize(900, 430)
+        self.resize(CONFIG["window_queue_width"], CONFIG["window_queue_height"])
+        
+        ## Icon
+        # Get base directory for icons
+        self.icon_path = resource_path("icons", "logo.svg")
+        self.setWindowIcon(QIcon(self.icon_path)) 
+        
+        
         self.network = QNetworkAccessManager(self)
         self.metadata = {}
         root = QWidget()

@@ -1,6 +1,6 @@
 # about.py
 
-__version__ = "0.1.2"
+__version__ = "0.1.3"
 __package__ = "youtube_sidekick_player"
 __program_name__ = "youtube-sidekick-player"
 __author__ = "Fernando Pujaico Rivera"
